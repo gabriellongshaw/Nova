@@ -22,8 +22,8 @@ export const GAME = {
   },
 
   firestore: false,
-  apiUrl: 'https://nova-api.vercel.app/api/game',
-  origins: ['https://nova-api.vercel.app'],
+  apiUrl: 'https://nova-weld-three.vercel.app/api/game',
+  origins: ['https://nova-weld-three.vercel.app'],
 
   csp: { play: null },
 
