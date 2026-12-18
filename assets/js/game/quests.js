@@ -1,6 +1,9 @@
 export const SUM_STATS = ['coins', 'runs', 'kills', 'pickups'];
 export const MAX_STATS = ['score'];
 export const CAP = 10000000;
+export const COIN_RATE = 10;
+
+export const coinsFor = score => Math.floor(score / COIN_RATE);
 
 export const DAILY_COUNT = 4;
 export const WEEKLY_COUNT = 3;
@@ -21,6 +24,6 @@ export const WEEKLY_POOL = [
 ];
 
 export const runStats = run => ({
-  sum: { coins: run.score, runs: 1, kills: run.kills, pickups: run.pickups },
+  sum: { coins: coinsFor(run.score), runs: 1, kills: run.kills, pickups: run.pickups },
   max: { score: run.score }
 });

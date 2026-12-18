@@ -7,6 +7,7 @@ import { allQuests, applyRun, cleanQuests, freshQuests, isClaimed, markClaimed, 
 import { USERNAME, cleanDisplayName, createSocial, pickPhoto, profileFixups, validPhoto } from '../server/social.js';
 import { createAnnouncements } from '../server/announcements.js';
 import { createPolls } from '../server/polls.js';
+import { coinsFor } from '../assets/js/game/quests.js';
 import { CLOUD } from '../assets/js/core/cloud.js';
 import { createPeople, IDENTITY } from '../server/people.js';
 import { Fail, PHOTO_MODES, cleanPhoto, createDispatcher, createHandler, createRunTokens, shortName, whole } from '../server/runtime.js';
@@ -216,13 +217,13 @@ export function createApi({ db, verify, secret, now = () => Date.now(), adminEma
         const quests = applyRun(profile.quests, run, new Date(now()));
         const next = {
           ...profile,
-          coins: profile.coins + run.score,
+          coins: profile.coins + coinsFor(run.score),
           runs: profile.runs + 1,
           best: Math.max(profile.best, run.score),
           weekBest: { week, score: Math.max(weekNow, run.score) },
           quests
         };
-        tx.update(profileRef(user.uid), { coins: next.coins, runs: next.runs, best: next.best, weekBest: next.weekBest, quests, ...base, lastCoins: run.score });
+        tx.update(profileRef(user.uid), { coins: next.coins, runs: next.runs, best: next.best, weekBest: next.weekBest, quests, ...base, lastCoins: coinsFor(run.score) });
         return { profile: next, rejected: null };
       });
       if ((!out.rejected || out.again) && !(await publish(user, out.profile))) throw new Fail(503, 'board');
