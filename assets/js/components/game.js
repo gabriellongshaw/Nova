@@ -166,12 +166,13 @@ export class Game {
     if (this.spawn > 0) return;
     const t = this.elapsed;
     const v = this.view;
-    this.spawn = Math.max(0.3, 1.05 - t * 0.0075) * rand(0.8, 1.2);
-    const speed = 1 + Math.min(t / 100, 1.4);
+    this.spawn = Math.max(0.2, 1.05 - t * 0.0085) * rand(0.8, 1.2);
+    const speed = 1 + Math.min(t / 80, 2.2);
     const margin = 34;
     const x = rand(v.fieldX0 + margin, v.fieldX1 - margin);
-    const scoutW = t > 15 ? Math.min(0.35, (t - 15) / 100) : 0;
-    const gunW = t > 40 && this.foes.filter(f => f.type === 'gunship').length < 2 ? Math.min(0.18, (t - 40) / 200) : 0;
+    const scoutW = t > 10 ? Math.min(0.4, (t - 10) / 80) : 0;
+    const gunCap = t > 120 ? 3 : 2;
+    const gunW = t > 30 && this.foes.filter(f => f.type === 'gunship').length < gunCap ? Math.min(0.25, (t - 30) / 150) : 0;
     const roll = Math.random();
     if (roll < gunW) {
       const f = this.spawnFoe('gunship', x, -30);
@@ -184,7 +185,7 @@ export class Game {
       f.vy = 95 * speed;
       return;
     }
-    const big = Math.min(0.28, 0.12 + t / 400);
+    const big = Math.min(0.35, 0.12 + t / 300);
     const r = Math.random();
     const type = r < big ? 'rockL' : r < big + 0.38 ? 'rockM' : 'rockS';
     const f = this.spawnFoe(type, x, -40);
@@ -308,11 +309,12 @@ export class Game {
           f.x = clamp(f.baseX + Math.sin(f.age * 0.9 + f.phase) * 90, v.fieldX0 + 30, v.fieldX1 - 30);
           f.shot -= dt;
           if (f.shot <= 0) {
-            f.shot = Math.max(0.9, 1.7 - this.elapsed * 0.004);
+            f.shot = Math.max(0.6, 1.7 - this.elapsed * 0.006);
             const dx = s.x - f.x;
             const dy = s.y - f.y;
             const len = Math.hypot(dx, dy) || 1;
-            this.shots.push({ x: f.x, y: f.y + 14, vx: (dx / len) * FOE_SHOT_SPEED, vy: (dy / len) * FOE_SHOT_SPEED });
+            const shotSpeed = FOE_SHOT_SPEED + Math.min(this.elapsed, 150);
+            this.shots.push({ x: f.x, y: f.y + 14, vx: (dx / len) * shotSpeed, vy: (dy / len) * shotSpeed });
           }
         } else {
           f.y -= 140 * dt;
