@@ -1,7 +1,7 @@
 export const SUM_STATS = ['coins', 'runs', 'kills', 'pickups'];
 export const MAX_STATS = ['score'];
 export const CAP = 10000000;
-export const COIN_RATE = 10;
+export const COIN_RATE = 3;
 
 export const coinsFor = score => Math.floor(score / COIN_RATE);
 
