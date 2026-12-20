@@ -19,8 +19,11 @@ const RELEASE_SECRET = process.env.RELEASE_SECRET || '';
 
 const MIN_RUN_SECONDS = 2;
 const MAX_RUN_SECONDS = 3600;
-const FIRST_KILL_SECONDS = 1.5;
-const KILLS_PER_SECOND = 6;
+const SPAWN_START = 1.05;
+const SPAWN_STEP = 0.0085;
+const SPAWN_MIN = 0.2;
+const SPAWN_JITTER = 0.8;
+const RUN_GRACE_SECONDS = 3;
 const KILLS_SLACK = 4;
 const MAX_POINTS_PER_KILL = 5;
 const PAGE = 25;
@@ -104,8 +107,15 @@ export function cleanRun(data) {
   return Object.values(run).some(v => v === null) ? null : run;
 }
 
+function spawnsBy(t) {
+  const rampEnd = (SPAWN_START - SPAWN_MIN) / SPAWN_STEP;
+  const ramp = time => Math.log(SPAWN_START / (SPAWN_START - SPAWN_STEP * time)) / (SPAWN_STEP * SPAWN_JITTER);
+  if (t <= rampEnd) return ramp(t);
+  return ramp(rampEnd) + (t - rampEnd) / (SPAWN_MIN * SPAWN_JITTER);
+}
+
 export function maxKills(elapsed) {
-  return Math.max(0, Math.floor((elapsed - FIRST_KILL_SECONDS) * KILLS_PER_SECOND) + KILLS_SLACK);
+  return Math.max(0, Math.floor(spawnsBy(elapsed + RUN_GRACE_SECONDS))) + KILLS_SLACK;
 }
 
 export function maxScore(elapsed) {
