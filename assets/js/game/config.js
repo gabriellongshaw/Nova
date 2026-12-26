@@ -13,7 +13,7 @@ export const GAME = {
   orientation: null,
 
   playPath: 'play/',
-  guide: false,
+  guide: true,
 
   theme: { light: '#f5f3ff', dark: '#0d0b1f', accent: '#6366f1' },
   toast: {
