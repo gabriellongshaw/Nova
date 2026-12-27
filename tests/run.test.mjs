@@ -8,7 +8,7 @@ test('a run needs a score, kills and pickups', () => {
 });
 
 test('a fair run passes', () => {
-  assert.equal(checkRun({ score: 120, kills: 60, pickups: 4 }, 90), null);
+  assert.equal(checkRun({ score: 1200, kills: 60, pickups: 4 }, 90), null);
 });
 
 test('kills faster than enemies can arrive are refused', () => {
@@ -17,9 +17,9 @@ test('kills faster than enemies can arrive are refused', () => {
 });
 
 test('score must match what kills can be worth', () => {
-  assert.equal(checkRun({ score: 5, kills: 10, pickups: 0 }, 30), 'score-low');
-  assert.equal(checkRun({ score: 80, kills: 10, pickups: 0 }, 30), 'score-high');
-  assert.equal(checkRun({ score: 20, kills: 10, pickups: 11 }, 30), 'pickups');
+  assert.equal(checkRun({ score: 50, kills: 10, pickups: 0 }, 30), 'score-low');
+  assert.equal(checkRun({ score: 800, kills: 10, pickups: 0 }, 30), 'score-high');
+  assert.equal(checkRun({ score: 200, kills: 10, pickups: 11 }, 30), 'pickups');
 });
 
 test('runs that are too short are refused', () => {

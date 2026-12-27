@@ -10,7 +10,7 @@ import { createPolls } from '../server/polls.js';
 import { coinsFor } from '../assets/js/game/quests.js';
 import { CLOUD } from '../assets/js/core/cloud.js';
 import { createPeople, IDENTITY } from '../server/people.js';
-import { Fail, PHOTO_MODES, cleanPhoto, createDispatcher, createHandler, createRunTokens, shortName, whole } from '../server/runtime.js';
+import { Fail, earn, overlaps, PHOTO_MODES, cleanPhoto, createDispatcher, createHandler, createRunTokens, shortName, whole } from '../server/runtime.js';
 
 export { USERNAME, cleanDisplayName, shortName };
 
@@ -25,9 +25,11 @@ const SPAWN_MIN = 0.2;
 const SPAWN_JITTER = 0.8;
 const RUN_GRACE_SECONDS = 3;
 const KILLS_SLACK = 4;
-const MAX_POINTS_PER_KILL = 5;
+const MAX_POINTS_PER_KILL = 50;
+const MIN_POINTS_PER_KILL = 10;
 const PAGE = 25;
 
+const DAILY_RUN_COINS = 6000;
 const ANON_ACTIONS = new Set(['syncProfile', 'startRun', 'submitRun', 'claimQuest', 'buyItem', 'equipItem', 'getBoard', 'viewProfile', 'listPosts', 'listReplies', 'listAnnouncements']);
 
 const defaults = () => ({
@@ -39,6 +41,9 @@ const defaults = () => ({
   equipped: { ...DEFAULT_EQUIPPED },
   publicBoard: true,
   lastRun: 0,
+  lastEnd: 0,
+  earnedDay: '',
+  earnedCoins: 0,
   lastCoins: 0,
   quests: freshQuests(),
   username: null,
@@ -72,6 +77,9 @@ function sanitize(raw) {
     quests: cleanQuests(data.quests),
     publicBoard: data.publicBoard !== false,
     lastRun: whole(data.lastRun),
+    lastEnd: whole(data.lastEnd),
+    earnedDay: typeof data.earnedDay === 'string' ? data.earnedDay.slice(0, 10) : '',
+    earnedCoins: whole(data.earnedCoins),
     lastCoins: whole(data.lastCoins),
     username: typeof data.username === 'string' && USERNAME.test(data.username.toLowerCase()) ? data.username.toLowerCase() : null,
     usernameAt: whole(data.usernameAt),
@@ -126,7 +134,7 @@ export function checkRun(run, elapsed) {
   if (elapsed < MIN_RUN_SECONDS) return 'too-short';
   if (elapsed > MAX_RUN_SECONDS) return 'too-long';
   if (run.kills > maxKills(elapsed)) return 'kills';
-  if (run.score < run.kills) return 'score-low';
+  if (run.score < run.kills * MIN_POINTS_PER_KILL) return 'score-low';
   if (run.score > run.kills * MAX_POINTS_PER_KILL) return 'score-high';
   if (run.pickups > run.kills) return 'pickups';
   return null;
@@ -215,8 +223,9 @@ export function createApi({ db, verify, secret, now = () => Date.now(), adminEma
       const out = await db.runTransaction(async tx => {
         const profile = await load(tx, user.uid);
         if (started <= profile.lastRun) return { profile, rejected: 'replay', again: started === profile.lastRun };
+        if (overlaps(started, profile.lastEnd)) return { profile, rejected: 'overlap' };
         const problem = checkRun(run, (now() - started) / 1000);
-        const base = { lastRun: started, lastCoins: 0, updatedAt: FieldValue.serverTimestamp() };
+        const base = { lastRun: started, lastEnd: now(), lastCoins: 0, updatedAt: FieldValue.serverTimestamp() };
         if (problem) {
           console.warn('run rejected', problem, JSON.stringify({ ...run, seconds: (now() - started) / 1000 }));
           tx.update(profileRef(user.uid), base);
@@ -225,15 +234,18 @@ export function createApi({ db, verify, secret, now = () => Date.now(), adminEma
         const week = weekKey(now());
         const weekNow = profile.weekBest.week === week ? profile.weekBest.score : 0;
         const quests = applyRun(profile.quests, run, new Date(now()));
+        const pay = earn(profile, coinsFor(run.score), DAILY_RUN_COINS, now());
         const next = {
           ...profile,
-          coins: profile.coins + coinsFor(run.score),
+          coins: profile.coins + pay.coins,
+          earnedDay: pay.earnedDay,
+          earnedCoins: pay.earnedCoins,
           runs: profile.runs + 1,
           best: Math.max(profile.best, run.score),
           weekBest: { week, score: Math.max(weekNow, run.score) },
           quests
         };
-        tx.update(profileRef(user.uid), { coins: next.coins, runs: next.runs, best: next.best, weekBest: next.weekBest, quests, ...base, lastCoins: coinsFor(run.score) });
+        tx.update(profileRef(user.uid), { coins: next.coins, runs: next.runs, best: next.best, weekBest: next.weekBest, quests, ...base, lastCoins: pay.coins, earnedDay: pay.earnedDay, earnedCoins: pay.earnedCoins });
         return { profile: next, rejected: null };
       });
       if ((!out.rejected || out.again) && !(await publish(user, out.profile))) throw new Fail(503, 'board');
