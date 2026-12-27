@@ -1,11 +1,11 @@
 import { seeded } from '../core/utils.js';
 
 export const FOES = {
-  rockS: { r: 13, hp: 1, points: 1, kind: 'rock' },
-  rockM: { r: 21, hp: 2, points: 2, kind: 'rock' },
-  rockL: { r: 31, hp: 4, points: 4, kind: 'rock' },
-  scout: { r: 15, hp: 1, points: 2, kind: 'scout' },
-  gunship: { r: 21, hp: 4, points: 5, kind: 'gunship' }
+  rockS: { r: 13, hp: 1, points: 10, kind: 'rock' },
+  rockM: { r: 21, hp: 2, points: 20, kind: 'rock' },
+  rockL: { r: 31, hp: 4, points: 40, kind: 'rock' },
+  scout: { r: 15, hp: 1, points: 20, kind: 'scout' },
+  gunship: { r: 21, hp: 4, points: 50, kind: 'gunship' }
 };
 
 export const makeRock = seed => {

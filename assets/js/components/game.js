@@ -19,7 +19,7 @@ const START_LIVES = 3;
 const MAX_LIVES = 5;
 const POWER_TIME = 9;
 const INVULN = 1.6;
-const POINTS_CAP = 5;
+const POINTS_CAP = 50;
 
 export const MAX_POINTS = POINTS_CAP;
 
