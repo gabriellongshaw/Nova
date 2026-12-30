@@ -8,7 +8,7 @@ export const GAME = {
   manifestDescription: 'A fast space shooter. Blast asteroids and aliens, earn coins, shop for ships, trails, lasers and worlds, and climb the leaderboard.',
   keywords: 'Nova, space shooter, shoot em up, spaceship game, web game, browser game, Gabriel Longshaw',
   tagline: "Fly. Shoot. Survive.",
-  siteUrl: 'https://www.gabriellongshaw.co.uk/projects/Nova/',
+  siteUrl: 'https://www.gabriellongshaw.co.uk/projects/nova/',
   preview: { width: 1200, height: 630, alt: 'Nova: a silver spaceship firing lasers at asteroids with a Play button' },
   orientation: null,
 
@@ -27,7 +27,7 @@ export const GAME = {
 
   csp: { play: null },
 
-  release: { repo: 'gabriellongshaw/Nova', tagPrefix: 'v' },
+  release: { repo: 'gabriellongshaw/nova', tagPrefix: 'v' },
 
   copy: {
     players: 'players',
